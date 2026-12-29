@@ -1,0 +1,14 @@
+# Interview Audio Organizer
+
+> Local Mandarin interview audio transcription with faster-whisper large-v3. A local Python CLI generates timestamped TXT and SRT. A coding agent writes the interview Q&A, question list and summary. Roles are inferred from context. Use a local agent to keep transcripts offline.
+
+## Documentation
+
+- [中文实测与复制指令](https://lsh33lxm.github.io/interview-audio-organizer/): Interview transcription workflow, sample output and GPU/CPU timings.
+- [Setup and model sources](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/README.md): Python, FFmpeg, CUDA, Hugging Face and a third-party mirror.
+- [Agent instructions](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/SKILL.md): Workflow and privacy boundaries.
+- [Output format](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/references/output-format.md): Speaker roles and review.
+
+## Measurement scope
+
+One warmed pass of 70.41 seconds of Mandarin speech took 6.74 s on an RTX 4060 Laptop GPU (FP16) and 56.78 s on Ryzen 9 7940HX (INT8). A separate 53m32s recording took 611.11 s on GPU including automatic review, excluding model loading and editorial work. No accuracy benchmark is claimed.

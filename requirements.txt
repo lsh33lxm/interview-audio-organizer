@@ -1,0 +1,4 @@
+faster-whisper==1.2.1
+numpy>=1.24,<3
+huggingface-hub>=0.21,<3
+ctranslate2>=4.5,<5

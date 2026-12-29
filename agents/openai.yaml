@@ -1,0 +1,7 @@
+interface:
+  display_name: "Interview Audio Organizer"
+  short_description: "把中文面试录音整理成问答稿、问题清单和精炼复习总结"
+  default_prompt: "使用 $interview-audio-organizer 整理这个面试录音，输出一问一答稿、总问题清单和精炼总结。"
+
+policy:
+  allow_implicit_invocation: true
