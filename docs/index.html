@@ -6,73 +6,90 @@
 <meta name="description" content="用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。">
 <link rel="canonical" href="https://lsh33lxm.github.io/interview-audio-organizer/">
 <meta property="og:type" content="article"><meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="把 53 分钟的面试录音，整理成一份问答稿"><meta property="og:url" content="https://lsh33lxm.github.io/interview-audio-organizer/">
+<meta property="og:title" content="把面试录音整理成一份问答稿"><meta property="og:url" content="https://lsh33lxm.github.io/interview-audio-organizer/">
 <meta property="og:description" content="用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。"><meta property="og:image" content="https://lsh33lxm.github.io/interview-audio-organizer/cover.svg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"把 53 分钟的面试录音，整理成一份问答稿","description":"用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。","inLanguage":"zh-CN","url":"https://lsh33lxm.github.io/interview-audio-organizer/","mainEntityOfPage":"https://lsh33lxm.github.io/interview-audio-organizer/","author":{"@type":"Person","name":"Minnn","url":"https://github.com/lsh33lxm"},"image":"https://lsh33lxm.github.io/interview-audio-organizer/cover.svg","about":{"@id":"https://lsh33lxm.github.io/interview-audio-organizer/#software"}},{"@type":"SoftwareSourceCode","@id":"https://lsh33lxm.github.io/interview-audio-organizer/#software","name":"Interview Audio Organizer","codeRepository":"https://github.com/lsh33lxm/interview-audio-organizer","programmingLanguage":"Python","description":"用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没有 NVIDIA 显卡，CPU 可以转写面试录音吗？","acceptedAnswer":{"@type":"Answer","text":"可以。脚本会尝试使用 CPU INT8，也可以传入 --device cpu。70.41 秒样本在 Ryzen 9 7940HX 上预热后用了 56.78 秒，模型加载另计。"}},{"@type":"Question","name":"WAV、MP3 和 M4A 可以直接转成文字吗？","acceptedAnswer":{"@type":"Answer","text":"可以，只要本机 FFmpeg 可以解码。脚本输出带时间的 TXT 和 SRT，Agent 根据文字整理三份 Markdown。多场录音可以一起提交，分开出稿。"}},{"@type":"Question","name":"面试官和候选人会自动分开吗？","acceptedAnswer":{"@type":"Answer","text":"Agent 按对话语义归类，反问单列。这里没有做声纹分离。遇到抢话、短应答或不确定的角色，需要回听确认。"}},{"@type":"Question","name":"可以全程离线吗？","acceptedAnswer":{"@type":"Answer","text":"准备好依赖与模型后，语音识别可以离线运行。云端 Agent 读取逐字稿可能把文字传给服务商。敏感录音只提供本机路径，若文字也需离线，请使用本地 Agent 或仅运行转写脚本。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"把面试录音整理成一份问答稿","description":"用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。","inLanguage":"zh-CN","url":"https://lsh33lxm.github.io/interview-audio-organizer/","mainEntityOfPage":"https://lsh33lxm.github.io/interview-audio-organizer/","author":{"@type":"Person","name":"Minnn","url":"https://github.com/lsh33lxm"},"image":"https://lsh33lxm.github.io/interview-audio-organizer/cover.svg","about":{"@id":"https://lsh33lxm.github.io/interview-audio-organizer/#software"}},{"@type":"SoftwareSourceCode","@id":"https://lsh33lxm.github.io/interview-audio-organizer/#software","name":"Interview Audio Organizer","codeRepository":"https://github.com/lsh33lxm/interview-audio-organizer","programmingLanguage":"Python","description":"用 Whisper large-v3 在本机转写中文面试录音，交给 Agent 整理问答、问题清单和精炼总结。附国内与国际模型下载、RTX 4060 Laptop 和 Ryzen 9 7940HX 实测。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"需要手动下载模型吗？","acceptedAnswer":{"@type":"Answer","text":"首次使用时，Agent 会运行下载脚本，自动获取并校验约 3.09 GB 的 Whisper large-v3。已有完整缓存可直接复用。"}},{"@type":"Question","name":"没有 NVIDIA 显卡可以用吗？","acceptedAnswer":{"@type":"Answer","text":"可以。脚本优先用 NVIDIA GPU，无法使用时尝试 CPU。"}},{"@type":"Question","name":"录音和文字会上传吗？","acceptedAnswer":{"@type":"Answer","text":"转写脚本在本机处理音频。云端 Agent 整理时可能把文字发给服务商。需要全程离线时，请用本地 Agent。"}}]}]}</script>
 <style>
 :root{--paper:#faf9f5;--ink:#242621;--soft:#615f56;--red:#a53f26;--line:#d9d6ca;--wash:#efede5;--green:#2e5245;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
 *{box-sizing:border-box}html{scroll-padding-top:32px}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.92 system-ui,"Microsoft YaHei",sans-serif}a{color:var(--red);text-underline-offset:.25em;text-decoration-thickness:1px}a:hover{color:#542312}button{cursor:pointer;font:inherit}button:focus-visible,a:focus-visible{outline:3px solid #cb724d;outline-offset:4px}
 header,footer,.wide{max-width:1152px;margin:auto;width:90%}header,footer,nav,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:20px}
 header{padding:24px 0;border-bottom:1px solid var(--line)}header a,footer a{color:var(--ink);text-decoration:none}nav,footer{font-size:14px}nav{gap:30px}.brand{font:700 23px var(--serif);display:flex;align-items:center;gap:12px}.brand svg{color:#b3482c}
-.intro{padding:66px 0 36px;max-width:1000px}.kicker,figcaption,.cap,.meta{color:var(--soft);font-size:14px}.kicker,.cap{color:var(--red);font:600 13px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1.35px}.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.meta i{height:3px;width:3px;border-radius:50%;background:var(--red)}
-h1,h2,h3{font-family:var(--serif);line-height:1.33;text-wrap:balance}h1{font-size:clamp(40px,5.1vw,70px);letter-spacing:-.04em;margin:18px 0 24px}h1 em{font-weight:400;color:var(--red);font-style:italic}h2{font-size:clamp(28px,3.5vw,40px);letter-spacing:-.025em;margin:14px 0 22px}h3{font-size:23px;margin:32px 0 12px}.intro p{font-size:clamp(17px,1.75vw,21px);line-height:1.72;max-width:790px;margin:0 0 24px;color:#444940}.hero img{display:block;width:100%;height:auto;border-radius:5px}
-article{max-width:740px;width:88%;margin:0 auto 80px}section{margin:58px 0}p{margin:0 0 18px}strong{font-weight:650}.snippet,.bench,.example{margin:25px 0;padding:28px;background:var(--wash);border-radius:8px}.snippet .row{margin-bottom:20px}.snippet p{font-size:16px;overflow-wrap:anywhere;line-height:1.75;margin:0}button{background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:9px 16px;font-size:14px;line-height:1.6}button:hover{background:var(--green)}.note,figcaption{font-size:14px;color:var(--soft);line-height:1.8}.example{background:transparent;border:1px solid var(--line);padding-top:22px}.example dt{color:var(--red);font-size:14px;font-weight:600}.example dd{margin:3px 0 17px}.example dd:last-child{margin-bottom:0}.example dt:nth-of-type(3){border-top:1px solid var(--line);padding-top:20px}.example dt:nth-of-type(n+3){color:var(--green)}
-blockquote{margin:30px 0;border-left:3px solid #bb5638;padding-left:22px;font:24px/1.7 var(--serif)}.bench .big{font:italic 58px Georgia,serif;color:var(--red)}.bar{margin:17px 0;font:15px/1.5 ui-monospace,monospace;gap:12px}.bar span{min-width:86px}.bar b{flex:1;height:20px;background:#ddd9ce}.bar i{height:100%;display:block;background:var(--red)}.bar:last-of-type i{background:var(--green)}.bar strong{width:75px;text-align:right}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:15px;margin:20px 0}td,th{padding:12px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}thead th{border-bottom:1px solid var(--ink)}tbody tr:last-child{font-weight:bold}
-code,pre{font:15px/1.65 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}code{background:var(--wash);padding:2px 5px}pre{padding:22px;color:var(--paper);background:var(--ink);white-space:pre-wrap;border-radius:7px}ul,ol{padding-left:1.35em}li{margin:10px 0}li::marker{color:var(--red)}.downloads{padding:16px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.downloads a{display:inline-block;margin-right:12px}.faq{border-top:1px solid var(--line);padding-top:24px}.faq h3{font:600 18px/1.6 system-ui;margin:12px 0}.faq p{margin-bottom:32px}footer{border-top:1px solid var(--line);padding:25px 0 46px}
-@media(max-width:650px){header{padding:18px 0}nav{gap:14px}.brand{font-size:20px;gap:7px}nav a:first-child,.brand span{display:none}.intro{padding:40px 0 24px}h1{font-size:clamp(32px,8.75vw,48px)}.hero{width:100%}.hero img{border-radius:0}section{margin:40px 0}.snippet,.bench,.example{padding:19px}.bar{font-size:13px;gap:7px}.bar span{min-width:72px}.bar strong{width:60px}.bench .big{font-size:45px}.row{gap:10px}.cap{letter-spacing:.4px}table{font-size:13px}td,th{padding:9px 2px}body{font-size:16px}.meta{font-size:12px;gap:9px}.snippet p{font-size:15px}footer{flex-wrap:wrap}button{white-space:nowrap}}
+
+.intro{max-width:860px;padding:45px 0 28px}
+h1,h2{font-family:var(--serif);line-height:1.3;letter-spacing:-.035em}
+h1{font-size:clamp(36px,5.2vw,62px);margin:12px 0 18px}
+h1 em{font-style:normal;color:var(--red)}
+h2{font-size:clamp(26px,3.3vw,36px);margin:8px 0 15px}
+.kicker,.cap{color:var(--red);font:600 13px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1.2px}
+p{margin:0 0 14px}.intro>p:first-of-type{font-size:19px}
+.note,figcaption{color:var(--soft);font-size:14px;line-height:1.7}
+.snippet,.bench{background:var(--wash);border-radius:8px;margin:20px 0 14px;padding:22px 26px}
+.snippet p{font-size:16px;overflow-wrap:anywhere;line-height:1.75;margin:12px 0 0}
+button{background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:10px 18px;font-size:15px;line-height:1.6}
+button:hover{background:var(--green)}.hero{max-width:860px}.hero img{display:block;width:100%;height:auto;border-radius:6px}
+article{width:90%;max-width:740px;margin:0 auto 64px}section{margin:46px 0}
+.example{border-left:2px solid var(--red);padding:0 0 0 22px;margin:20px 0 14px}
+.example dt{color:var(--red);font-size:14px;font-weight:600}.example dd{margin:0 0 14px}.example dt:nth-of-type(n+3){color:var(--green)}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0 4px;font-size:16px}
+.bench .big{font:italic 58px Georgia,serif;color:var(--red)}.bar{margin:17px 0;font:15px/1.5 ui-monospace,monospace;gap:12px}.bar span{min-width:86px}.bar b{flex:1;height:20px;background:#ddd9ce}.bar i{height:100%;display:block;background:var(--red)}.bar:last-of-type i{background:var(--green)}.bar strong{width:75px;text-align:right}
+footer{border-top:1px solid var(--line);padding:24px 0 45px}
+@media(max-width:650px){
+header{padding:16px 0}nav{gap:12px;font-size:13px}.brand{font-size:19px;gap:6px}.brand span,nav a:first-child{display:none}
+.intro{padding:30px 0 12px}h1{font-size:clamp(30px,8.7vw,45px);max-width:10em;text-wrap:balance}.intro>p:first-of-type{font-size:16px}
+h1 em{display:block}
+body{font-size:16px}.snippet,.bench{padding:16px}.snippet p{font-size:15px}.cap{letter-spacing:0}
+.bar{font-size:13px;gap:6px}.bar span{min-width:70px}.bar strong{width:60px}
+.bench .big{font-size:42px}.row{gap:8px}button{white-space:nowrap;padding:9px 13px}footer{flex-wrap:wrap}section{margin:34px 0}
+}
 </style></head>
 <body><header><a class="brand" href="https://lsh33lxm.github.io/interview-audio-organizer/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 3v26M17 12v8M22 6v20M27 10v12M31 15v2" fill="none" stroke="currentColor" stroke-width="2.7"/></svg>Minnn<span> / Notes</span></a>
-<nav><a href="#use">复制指令</a><a href="#model">模型下载</a><a href="https://github.com/lsh33lxm/interview-audio-organizer">GitHub ↗</a></nav></header>
-<main><div class="wide intro"><div class="kicker">ENGINEERING NOTES　/　语音识别</div>
-<h1>把 <em>53</em> 分钟的面试录音，<br>整理成一份问答稿</h1>
-<p>面试结束后，我最想找的是面试官追问了什么，以及我当时怎么回答。为此，我把本地 Whisper 转写和 Agent 整理写成了一个能重复使用的 Skill。</p>
-<div class="meta">Minnn <i></i> Interview Audio Organizer <i></i> <a href="#use">复制一句话试用 ↓</a></div></div>
+<nav><a href="#use">复制指令</a><a href="#speed">转写耗时</a><a href="https://github.com/lsh33lxm/interview-audio-organizer">GitHub ↗</a></nav></header>
+<main>
+<div class="wide intro" id="use">
+<div class="kicker">INTERVIEW AUDIO ORGANIZER　/　面试复盘</div>
+<h1>把面试录音整理成<em>一份问答稿</em></h1>
+<p>把指令发给 Codex 或 Claude Code，记得在末尾加上本机录音路径。</p>
+<div class="snippet">
+<div class="row"><span class="cap">发给 Agent</span><button type="button" id="copy">复制指令</button></div>
+<p id="prompt">请按 https://github.com/lsh33lxm/interview-audio-organizer 的 SKILL.md 在本机准备环境和模型，优先用 GPU 转写面试，分清提问、回答和反问，输出问答稿、问题清单、精炼总结、TXT 和 SRT。录音路径：</p>
+<span class="note" role="status" id="feedback"></span>
+</div>
+<p class="note">Agent 需能运行本机命令。首次自动下载并校验模型（约 3.09 GB）。敏感录音请用本地 Agent。<a href="#model">下载帮助 ↓</a></p>
+</div>
 <figure class="wide hero"><img src="cover.svg" alt="左侧的录音波形经语音识别后，整理为提问和回答" width="1160" height="320"></figure>
 <article>
-<section id="use"><div class="cap">01　/　快速开始</div><h2>把这句话交给 Agent</h2>
-<p>在 Codex、Claude Code 等能访问本机终端的 Agent 中，指明录音路径，再发出下面的请求。第一次运行需要安装依赖和下载约 3.09 GB 的模型。</p>
-<div class="snippet"><div class="row"><span class="cap">AGENT PROMPT</span><button type="button" id="copy">复制指令</button></div><p id="prompt">请读取 https://github.com/lsh33lxm/interview-audio-organizer 的 SKILL.md，在本机按说明准备依赖和 Whisper large-v3（缺少时下载并校验），用 GPU 优先转写我提供的面试录音，复核疑点，分清面试官、我的回答和反问，交付问答稿、问题清单、精炼总结、TXT 和 SRT，未经我同意不要上传音频或逐字稿。</p><span class="note" role="status" id="feedback"></span></div>
-<p class="note">脚本可离线生成 TXT、SRT。Agent 读取文字并写出三份 Markdown。云端 Agent 可能将文字传给服务商，涉及保密内容时请使用本地 Agent。<a href="https://github.com/lsh33lxm/interview-audio-organizer#setup">查看手动安装步骤 ↗</a></p></section>
-<section><div class="cap">02　/　阅读体验</div><h2>先把提问的人分清楚</h2>
-<p>对话前半段，面试官问我怎么处理并发请求。到了反问环节，提问的人换成了我。把所有问句都交给同一个角色，就可能把对方的经验写成我的工作成果。</p>
-<dl class="example"><dt>面试官提问</dt><dd>为什么把重复请求写入同一条记录？两次请求同时到达呢？</dd><dt>我的回答</dt><dd>客户端重试时可能重复创建任务，所以我为每次提交生成唯一标识。并发写入的情况我当时还没测过。</dd><dt>我的提问</dt><dd>你们上线前怎么测这一类问题？</dd><dt>面试官的回答</dt><dd>我们会让两个请求同时到达，检查最终只生成了一条任务记录。</dd></dl>
-<p class="note">上面的对话是虚构示例，未引用真实面试内容。</p>
-<blockquote>这段话里，我最不想丢掉的四个字是“还没测过”。</blockquote>
-<p>我把三种阅读需求分开了。<strong>面试问答</strong>保留当时的追问和回答，<strong>总问题清单</strong>用来遮住答案重新练习，<strong>精炼总结</strong>单独写下一次值得补充的证据。要核对原话，还可以用逐字稿和字幕回听。</p></section>
-<section id="speed"><div class="cap">03　/　性能实测</div><h2>同一台笔记本，GPU 能快多少？</h2>
-<p>我截取了三段中文对话，在同一台 Windows 11 专业版笔记本上运行完整版 Whisper large-v3。显卡是 NVIDIA GeForce RTX 4060 Laptop GPU，显存 8 GB。处理器是 AMD Ryzen 9 7940HX，16 核 32 线程。</p>
+<section id="result"><div class="cap">01　/　输出示例</div>
+<h2>先看问答稿，再用问题清单练习</h2>
+<p>问答稿合并连续追问，把你的反问单独列出。另附问题清单、精炼总结、逐字稿 TXT 和字幕 SRT。</p>
+<dl class="example"><dt>面试官提问</dt><dd>请求重试会创建重复任务吗？同时提交两次呢？</dd>
+<dt>我的回答</dt><dd>我给每次提交加了唯一标识。并发提交还没测过。</dd>
+<dt>我的反问</dt><dd>你们上线前怎么测并发提交？</dd>
+<dt>面试官的回答</dt><dd>让两次请求同时到达，检查最后只生成一条记录。</dd></dl>
+<p class="note">虚构示例。角色按对话语义判断，抢话或专名存疑时可按字幕回听。</p></section>
+<section id="speed"><div class="cap">02　/　本机实测</div>
+<h2>53 分 32 秒录音，转写用了 10 分 11 秒</h2>
+<p>RTX 4060 Laptop（8 GB）完成了分段、识别、自动复查和导出。模型加载和 Agent 整理另计。</p>
 <figure class="bench"><div class="row"><div class="big">8.4×</div><span class="note">70.41 秒录音<br>预热后的识别耗时</span></div>
 <div class="bar"><span>GPU FP16</span><b><i style="width:11.87%"></i></b><strong>6.74 s</strong></div>
-<div class="bar"><span>CPU INT8</span><b><i style="width:100%"></i></b><strong>56.78 s</strong></div><figcaption>条形越短，用时越少。两端使用不同计算精度。</figcaption></figure>
-<table><thead><tr><th>音频长度</th><th>GPU · FP16</th><th>CPU · INT8</th></tr></thead><tbody>
-<tr><td>20.91 秒</td><td>2.23 秒</td><td>15.19 秒</td></tr><tr><td>24.26 秒</td><td>2.49 秒</td><td>23.15 秒</td></tr><tr><td>25.24 秒</td><td>2.02 秒</td><td>18.43 秒</td></tr><tr><td>70.41 秒</td><td>6.74 秒</td><td>56.78 秒</td></tr></tbody></table>
-<p class="note">faster-whisper 1.2.1 · CTranslate2 4.9.5 · beam size 5 · 相同技术词提示和词级时间戳。CPU 实际为 int8_float32。两端预热后各跑一轮，总计按原始值计算。加载另耗 GPU 14.03 秒、CPU 17.39 秒。没有人工标注，不据此判断准确率。</p>
-<h3>把录音拉长到 53 分 32 秒</h3><p>这场录音在 GPU 上分成 136 组。首次运行没有缓存，完成解码、分段、转写、8 组自动复查和初稿导出，一共用了 <strong>10 分 11 秒</strong>，平均每分钟录音约需 11.4 秒。另计模型加载 10.48 秒。后续校订和写作单独进行。</p>
-<p>每组耗时的中位数是 1.89 秒，平均值却有 4.43 秒。少数耗时很长的片段会拉高平均值。用三个短片段推算一整场面试，很容易低估等待时间。</p></section>
-<section><div class="cap">04　/　识别误差</div><h2>一秒钟能说完几个技术名词？</h2>
-<p>在这场录音里，我发现五个不足两秒的片段都出现了一长串相似的英文术语。把给模型的技术词提示拿掉，再转一次，结果只剩短应答或空白。</p>
-<p>直接删掉所有带多个工具名的句子也有问题。候选人介绍用过的工具时，完全可能连说三个名字。现在我会看这句话有没有动词、语境和足够的发音时间，再决定怎样校订。</p>
-<ol><li>用 FFmpeg 统一采样率，用语音活动检测切分，每组最长约 28 秒。每组识别后单独缓存。</li><li>对异常重复、疑似词表回声和低置信片段无提示重转，把两个版本都放进 <code>review.json</code>。</li><li>核对时保留限定词，无法确认的术语标记为待核。长字幕按原声的词边界拆分。</li></ol></section>
-<section id="model"><div class="cap">05　/　模型下载</div><h2>从哪里下载 Whisper large-v3？</h2>
-<p>这个 Skill 使用 Systran 转换的 CTranslate2 版本。以下命令在仓库根目录执行，任选一条。下载器校验全部五个文件，已经存在的合格文件会跳过。</p>
-<pre># 国内第三方镜像
-python scripts/model_files.py --download cn
+<div class="bar"><span>CPU INT8</span><b><i style="width:100%"></i></b><strong>56.78 s</strong></div><figcaption>同一台笔记本、同三段录音。两端计算精度不同，速度仅供参考。</figcaption></figure>
 
-# 国际源 Hugging Face
-python scripts/model_files.py --download hf</pre>
-<div class="downloads"><strong>国内 · HF Mirror（第三方）</strong><br><a href="https://hf-mirror.com/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/config.json">config.json</a> <a href="https://hf-mirror.com/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/preprocessor_config.json">preprocessor_config.json</a> <a href="https://hf-mirror.com/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/tokenizer.json">tokenizer.json</a> <a href="https://hf-mirror.com/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/vocabulary.json">vocabulary.json</a> <a href="https://hf-mirror.com/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/model.bin">model.bin</a></div><div class="downloads"><strong>国际 · Hugging Face</strong><br><a href="https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/config.json">config.json</a> <a href="https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/preprocessor_config.json">preprocessor_config.json</a> <a href="https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/tokenizer.json">tokenizer.json</a> <a href="https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/vocabulary.json">vocabulary.json</a> <a href="https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/model.bin">model.bin</a></div>
-<p class="note">手动下载时将同一来源的五个文件放在同一目录。<a href="https://github.com/lsh33lxm/interview-audio-organizer/blob/main/scripts/model_files.py">查看固定版本与校验值 ↗</a></p>
-<h3>只想先生成文字与字幕？</h3>
-<p>装好 Python 依赖和 FFmpeg 后，在仓库目录执行下面的命令。把路径换成你的录音。</p>
-<pre>python -X utf8 scripts/transcribe_local.py "../面试.wav" --output-dir "../复盘"</pre>
-<p>技术面试按需加 <code>--tech</code>。普通对话可省略。要检查某个时间段，用 <code>--clip 90 115</code> 单独复核第 90 到 115 秒。</p></section>
-<section><div class="cap">06　/　FAQ</div><h2>常见问题</h2><div class="faq"><h3>没有 NVIDIA 显卡，CPU 可以转写面试录音吗？</h3><p>可以。脚本会尝试使用 CPU INT8，也可以传入 --device cpu。70.41 秒样本在 Ryzen 9 7940HX 上预热后用了 56.78 秒，模型加载另计。</p></div><div class="faq"><h3>WAV、MP3 和 M4A 可以直接转成文字吗？</h3><p>可以，只要本机 FFmpeg 可以解码。脚本输出带时间的 TXT 和 SRT，Agent 根据文字整理三份 Markdown。多场录音可以一起提交，分开出稿。</p></div><div class="faq"><h3>面试官和候选人会自动分开吗？</h3><p>Agent 按对话语义归类，反问单列。这里没有做声纹分离。遇到抢话、短应答或不确定的角色，需要回听确认。</p></div><div class="faq"><h3>可以全程离线吗？</h3><p>准备好依赖与模型后，语音识别可以离线运行。云端 Agent 读取逐字稿可能把文字传给服务商。敏感录音只提供本机路径，若文字也需离线，请使用本地 Agent 或仅运行转写脚本。</p></div>
-<a href="https://github.com/lsh33lxm/interview-audio-organizer">查看 GitHub 仓库与安装步骤 ↗</a></section></article></main>
+<details><summary>测试配置与计时方式</summary><p>Windows 11 专业版，Ryzen 9 7940HX（16 核 32 线程），RTX 4060 Laptop 8 GB。使用 faster-whisper 1.2.1 和 Whisper large-v3 完整版。</p>
+<p>短样本预热后各测一轮，仅计识别时间。GPU FP16 用时 6.74 秒，CPU INT8 用时 56.78 秒。整场录音单独测了 GPU，共 136 组，其中 8 组自动复查。</p></details></section>
+<section id="model"><div class="cap">03　/　使用帮助</div><h2>常见问题</h2>
+<details><summary>需要手动下载模型吗？</summary><p>首次使用时，Agent 会运行下载脚本，自动获取并校验约 3.09 GB 的 Whisper large-v3。已有完整缓存可直接复用。</p><p>国内网络可直接告诉 Agent「用 HF Mirror 第三方镜像下载模型」。国际源使用 Hugging Face。<a href="https://github.com/lsh33lxm/interview-audio-organizer#models">查看下载命令 ↗</a></p></details>
+<details><summary>没有 NVIDIA 显卡可以用吗？</summary><p>可以。脚本优先用 NVIDIA GPU，无法使用时尝试 CPU。</p></details>
+<details><summary>录音和文字会上传吗？</summary><p>转写脚本在本机处理音频。云端 Agent 整理时可能把文字发给服务商。需要全程离线时，请用本地 Agent。</p></details>
+<p class="note"><a href="https://github.com/lsh33lxm/interview-audio-organizer#setup">手动安装与转写 ↗</a>　·　<a href="#use">返回复制指令 ↑</a></p></section>
+</article></main>
 <footer><span>Minnn　/　Interview Audio Organizer</span><a href="https://github.com/lsh33lxm/interview-audio-organizer/blob/main/SKILL.md">阅读 SKILL.md ↗</a></footer>
 <script>
+const modelHelp=document.querySelector('#model details');
+if(location.hash==='#model')modelHelp.open=true;
+document.querySelector('a[href="#model"]').addEventListener('click',()=>{modelHelp.open=true});
 const button=document.getElementById('copy'), promptText=document.getElementById('prompt'), statusLine=document.getElementById('feedback');
 button.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(promptText.textContent);button.textContent='已复制';statusLine.textContent='现在可以粘贴到 Agent 对话框。'}
+  try{await navigator.clipboard.writeText(promptText.textContent);button.textContent='已复制';statusLine.textContent='粘贴到 Agent 后，在末尾加上录音路径。'}
   catch{const range=document.createRange();range.selectNodeContents(promptText);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);statusLine.textContent='指令已选中，请使用系统复制功能。'}
 });
 </script></body></html>

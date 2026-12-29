@@ -2,9 +2,13 @@
 
 > Local Mandarin interview audio transcription with faster-whisper large-v3. A local Python CLI generates timestamped TXT and SRT. A coding agent writes the interview Q&A, question list and summary. Roles are inferred from context. Use a local agent to keep transcripts offline.
 
+## Quick start
+
+Give the agent the local recording path and [SKILL.md](https://github.com/lsh33lxm/interview-audio-organizer/blob/main/SKILL.md). On first use, run one model setup command from the repository. Use `python scripts/model_files.py --download hf` for Hugging Face or `python scripts/model_files.py --download cn` for the third-party HF Mirror. The script downloads and verifies the complete model. Reuse an existing local model when available.
+
 ## Documentation
 
-- [中文实测与复制指令](https://lsh33lxm.github.io/interview-audio-organizer/): Interview transcription workflow, sample output and GPU/CPU timings.
+- [中文实测与复制指令](https://lsh33lxm.github.io/interview-audio-organizer/): Copyable agent prompt, example and GPU/CPU timings.
 - [Setup and model sources](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/README.md): Python, FFmpeg, CUDA, Hugging Face and a third-party mirror.
 - [Agent instructions](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/SKILL.md): Workflow and privacy boundaries.
 - [Output format](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/references/output-format.md): Speaker roles and review.
