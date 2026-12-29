@@ -1,5 +1,7 @@
 *
 !/.gitignore
+!/.dockerignore
+!/Dockerfile
 !/README.md
 !/SKILL.md
 !/requirements.txt

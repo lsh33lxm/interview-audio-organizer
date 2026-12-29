@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -49,9 +50,22 @@ def local_model(name: str) -> Path:
 
 
 def decode_with_ffmpeg(input_file: str, sampling_rate: int = RATE) -> np.ndarray:
+    if not shutil.which("ffmpeg"):
+        from faster_whisper.audio import decode_audio
+        try:
+            return decode_audio(input_file, sampling_rate=sampling_rate)
+        except TypeError as exc:
+            if "metadata_errors" not in str(exc):
+                raise
+            raise SystemExit("PyAV 版本不兼容，请在当前 Python 环境运行 python -m pip install -r requirements.txt。") from None
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"音频解码失败，请检查文件和音轨：{input_file} ({type(exc).__name__})") from None
     command = ["ffmpeg", "-nostdin", "-v", "error", "-i", input_file,
                "-f", "s16le", "-ac", "1", "-ar", str(sampling_rate), "pipe:1"]
-    raw = subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout
+    try:
+        raw = subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout
+    except subprocess.CalledProcessError:
+        raise SystemExit(f"FFmpeg 解码失败，请检查文件和音轨：{input_file}") from None
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
@@ -144,6 +158,10 @@ def write_json(path, data):
 
 
 def render(doc, output, stem):
+    for ext in ("txt", "srt"):
+        dest = output / f"{stem}_逐字稿.{ext}"
+        if dest.exists():
+            raise FileExistsError(f"已有文件 {dest}，请换用新输出目录")
     lines = [f"来源　{doc['source']}（{doc['duration']:.2f} 秒）", doc["method"], ""]
     srt, prev = [], 0
     for n, (a, b, text) in enumerate(doc["rows"], 1):
@@ -228,6 +246,7 @@ def run(args, device, completed):
                              or "float16" not in ctranslate2.get_supported_compute_types("cuda")):
         raise RuntimeError("CUDA FP16 unavailable")
     t = perf_counter()
+    print(f"正在加载 {folder.name}（{device}），首次加载可能需要几分钟……", flush=True)
     model = WhisperModel(str(folder), device=device, compute_type="float16" if device == "cuda" else "int8",
                          local_files_only=True)
     print(f"模型 {folder.name} / {model.model.device} {model.model.compute_type} / 加载 {perf_counter()-t:.2f}s",
@@ -250,6 +269,10 @@ def run(args, device, completed):
         print(f"[{i}/{len(args.audio)}] {audio.name}", flush=True)
         process(audio, args.output_dir or audio.parent, model, args, identity, prompt, terms)
         completed.add(audio)
+
+
+def gpu_error(exc):
+    return bool(re.search(r"cuda|cudnn|cublas|float16|nvidia", str(exc), re.I))
 
 
 def main():
@@ -288,16 +311,18 @@ def main():
     if args.tech:
         args.terms = TECH + "、" + args.terms
     completed = set()
-    if args.device != "auto":
+    if args.device == "cpu":
         run(args, args.device, completed)
         return
     try:
         run(args, "cuda", completed)
         return
     except (RuntimeError, OSError, ValueError) as exc:
-        if not re.search(r"cuda|cudnn|cublas|float16|nvidia", str(exc), re.I):
+        if not gpu_error(exc):
             raise
-        print(f"GPU 不可用，改为同模型 CPU INT8（{type(exc).__name__}）", flush=True)
+        if args.device == "cuda":
+            parser.error(f"GPU 不可用：{exc}。检查显卡驱动、cuBLAS 和 cuDNN，或使用 --device cpu。")
+        print(f"GPU 不可用，改为同模型 CPU INT8（{exc}）", flush=True)
     run(args, "cpu", completed)
 
 
@@ -308,4 +333,7 @@ if __name__ == "__main__":
 from faster_whisper import WhisperModel
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (FileNotFoundError, FileExistsError, ValueError) as exc:
+        raise SystemExit(str(exc)) from None

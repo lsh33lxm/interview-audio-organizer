@@ -31,7 +31,7 @@
 <details>
 <summary>展开环境准备步骤</summary>
 
-需要 Git、Python 3.10+ 和 FFmpeg。在录音目录打开 PowerShell。
+需要 Git 和 Python（推荐 3.12）。没有系统 FFmpeg 时自动用随依赖安装的 PyAV 解码。在录音目录打开 PowerShell。
 
 ```powershell
 git clone https://github.com/lsh33lxm/interview-audio-organizer.git
@@ -39,7 +39,7 @@ Set-Location interview-audio-organizer
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-ffmpeg -version
+& $py -m pip check
 ```
 
 macOS / Linux 用 `python3 -m venv .venv`，将 `& $py` 换成 `.venv/bin/python`。NVIDIA 加速需要驱动、CUDA 12 的 cuBLAS 和 cuDNN 9，见 [GPU 安装说明](https://github.com/SYSTRAN/faster-whisper#gpu)。Windows 可用 `WHISPER_CUDA_LIB` 指向可信的 DLL 目录。没有 CUDA 时可用 CPU。
@@ -49,7 +49,7 @@ macOS / Linux 用 `python3 -m venv .venv`，将 `& $py` 换成 `.venv/bin/python
 <a id="models"></a>
 ### 模型下载
 
-在上一步的 PowerShell 中**任选一条**。脚本自动下载并校验整个模型。已有完整缓存可跳过。
+在上一步的 PowerShell 中**任选一条**。脚本自动下载并校验整个模型。已有完整缓存可跳过。下载中断时最多尝试三次，仍未完成可换另一条命令续传。
 
 国内 · HF Mirror（第三方镜像）
 
@@ -69,7 +69,31 @@ macOS / Linux 用 `python3 -m venv .venv`，将 `& $py` 换成 `.venv/bin/python
 & $py -X utf8 scripts/transcribe_local.py "../面试.wav" --output-dir "../复盘"
 ```
 
-脚本生成 TXT 和 SRT。需要三份 Markdown 时，让 Agent 按 [SKILL.md](SKILL.md) 整理。支持 FFmpeg 可解码的 WAV、MP3、M4A 等格式。
+脚本生成 TXT 和 SRT。需要三份 Markdown 时，让 Agent 按 [SKILL.md](SKILL.md) 整理。支持 WAV、MP3、M4A 等格式。
+
+<details>
+<summary>用 Docker 隔离运行（可选）</summary>
+
+在仓库根目录运行。Docker Desktop 使用 Linux 容器，以下为 PowerShell 示例。把录音放到仓库旁边的「录音」目录，修改命令中的文件名。
+
+```powershell
+# 有 NVIDIA GPU 且 Docker 支持显卡时使用 gpu，没有则改成 cpu
+$device = "gpu"
+docker build --target $device -t iao-check:$device .
+docker run --rm -v iao-whisper-models:/root/.cache/interview-audio-organizer iao-check:$device python scripts/model_files.py --download hf
+```
+
+首次下载可把 `hf` 改成 `cn`。此后只需运行下面的转写命令。复用上面的 `$device`，或在新终端中重新指定它。模型冷启动可能需要几分钟，多场录音一起传入可共用一次加载。
+
+```powershell
+$gpuArgs = @()
+if ($device -eq "gpu") { $gpuArgs = @("--gpus","all") }
+docker run --rm --network none @gpuArgs -v iao-whisper-models:/root/.cache/interview-audio-organizer:ro -v "${PWD}/../录音:/input:ro" -v "${PWD}/../复盘:/output" iao-check:$device python scripts/transcribe_local.py "/input/面试.wav" --output-dir /output
+```
+
+模型和输入目录只读，结果写到宿主机「复盘」目录。转写阶段禁用容器网络。让宿主机的 Agent 读取输出目录中的文字，按 Skill 完成三份 Markdown。Docker 卷与本机 Python 的模型缓存彼此独立。
+
+</details>
 
 <details>
 <summary>批量转写、设备选择和复查</summary>

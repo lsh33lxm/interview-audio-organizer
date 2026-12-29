@@ -9,7 +9,7 @@ Give the agent the local recording path and [SKILL.md](https://github.com/lsh33l
 ## Documentation
 
 - [中文实测与复制指令](https://lsh33lxm.github.io/interview-audio-organizer/): Copyable agent prompt, example and GPU/CPU timings.
-- [Setup and model sources](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/README.md): Python, FFmpeg, CUDA, Hugging Face and a third-party mirror.
+- [Setup and model sources](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/README.md): Python or Docker, optional GPU, Hugging Face and a third-party mirror. PyAV handles audio if FFmpeg is missing.
 - [Agent instructions](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/SKILL.md): Workflow and privacy boundaries.
 - [Output format](https://raw.githubusercontent.com/lsh33lxm/interview-audio-organizer/main/references/output-format.md): Speaker roles and review.
 

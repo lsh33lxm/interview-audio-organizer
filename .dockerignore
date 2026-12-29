@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.txt
+!scripts/
+scripts/*
+!scripts/transcribe_local.py
+!scripts/model_files.py
+!tests/
+tests/*
+!tests/test_workflow.py

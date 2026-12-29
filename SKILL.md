@@ -9,7 +9,9 @@ description: 将单场或多场中文面试录音用本地 Whisper large-v3 转�
 
 ## 转写
 
-首次使用先确认能访问用户提供的录音和本机终端。从仓库根目录工作（或将整个仓库放入 Agent 的 skills 目录）。按 [README 的环境准备](README.md#setup) 建立隔离环境，使用同一 Python 解释器安装 requirements.txt 和运行脚本，检查 ffmpeg、GPU 依赖和已有模型。缺模型且获准下载时运行 `python scripts/model_files.py --download hf`，国内可选第三方镜像 `--download cn`。脚本校验五个文件。模型和结果放在仓库外。没有终端或录音访问权限时说明缺失条件，不能声称已完成。整理含敏感信息的逐字稿前确认用户允许当前 Agent 读取，若要求全程离线则仅用本地 Agent。
+首次使用先确认录音和终端可访问。在仓库根目录按 [README](README.md#setup) 选择本机 Python 或 Docker，避免重复安装。Python 环境使用同一解释器安装 requirements.txt 和运行脚本，无需另装 FFmpeg。Docker 方式复用命名卷，转写时断网，输入和模型仅挂载为只读。用日志确认实际推理设备，不能只凭 nvidia-smi 判断 GPU 可用。
+
+先检查所选环境的模型缓存。缺模型且获准下载时运行 `python scripts/model_files.py --download hf`，国内可选第三方镜像 `--download cn`。脚本校验五个文件。模型和结果放在仓库外。没有终端或录音访问权限时说明缺失条件。整理含敏感信息的逐字稿前确认用户允许当前 Agent 读取，若要求全程离线则仅用本地 Agent。
 
 在技能根目录运行以下 PowerShell 示例，将输入和输出替换为实际路径。每场独立成稿。一次传入多场可共享模型加载。选未占用的输出目录，保留旧版。
 
@@ -19,7 +21,7 @@ python -X utf8 scripts/transcribe_local.py "../面试一.wav" "../面试二.wav"
 
 - 默认中文、离线完整版 large-v3，优先 CUDA FP16，GPU 不可用时尝试同模型 CPU INT8。看日志确认实际设备、精度和耗时。需要指定时用 `--device cuda` 或 `--device cpu`。Windows 可通过 `WHISPER_CUDA_LIB` 指定受信的 CUDA DLL 目录。依赖 FFmpeg、faster-whisper 和本地模型缓存。找不到权重时用 `--model` 指向完整模型目录，告知缺失项，避免擅自改小模型。
 - 中文 Agent、AI 编程等相关面试加 `--tech`。普通面试省略此参数。可用 `--terms "词一,词二"` 补充有依据的术语，不要把猜测的人名、数字或整段答案填入提示词。
-- 脚本用 FFmpeg 转为 16 kHz 单声道，VAD 分段并合并相邻语音，每组约 28 秒以内。beam size 5，不继承上组文本，保留词级时间并据此切分长字幕。按文件、分组报告进度。
+- 脚本用 FFmpeg 或 PyAV 转为 16 kHz 单声道，VAD 分段并合并相邻语音，每组约 28 秒以内。beam size 5，不继承上组文本，保留词级时间并据此切分长字幕。按文件、分组报告进度。
 - 分组首轮、复查结果及耗时在输出目录的 `.asr-cache`。中途停止可对未完成的录音复用相同目录、选项和模型续跑。完整 TXT/SRT 已存在时脚本会阻止初次转写覆盖，直接复用已有结果或换新目录。
 
 ## 核对与校订
